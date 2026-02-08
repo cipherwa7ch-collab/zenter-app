@@ -2,11 +2,23 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="ZENTER">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#000000">
     <title>ZENTER - Stoic Productivity</title>
+    
+    <!-- PWA Icons -->
+    <link rel="icon" type="image/png" sizes="192x192" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>⚡</text></svg>">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>⚡</text></svg>">
+    <link rel="manifest" href="manifest.json">
+    
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
     <style>
         :root {
             --bg-primary: #000000;
@@ -16,7 +28,8 @@
             --text-primary: #ffffff;
             --text-secondary: #888888;
             --accent: #ffffff;
-            --glow: rgba(255, 255, 255, 0.2);
+            --safe-area-inset-top: env(safe-area-inset-top);
+            --safe-area-inset-bottom: env(safe-area-inset-bottom);
         }
 
         * {
@@ -24,6 +37,14 @@
             padding: 0;
             box-sizing: border-box;
             -webkit-tap-highlight-color: transparent;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        input, textarea {
+            -webkit-user-select: text;
+            user-select: text;
         }
 
         body {
@@ -33,6 +54,12 @@
             overflow-x: hidden;
             position: relative;
             min-height: 100vh;
+            min-height: -webkit-fill-available;
+            overscroll-behavior: none;
+        }
+
+        html {
+            height: -webkit-fill-available;
         }
 
         /* Animated Background */
@@ -56,7 +83,6 @@
             66% { transform: translate(-5%, 5%) rotate(240deg); }
         }
 
-        /* Floating Particles */
         .particle {
             position: fixed;
             width: 2px;
@@ -74,9 +100,10 @@
             padding: 0;
             z-index: 2;
             min-height: 100vh;
+            padding-top: var(--safe-area-inset-top);
+            padding-bottom: var(--safe-area-inset-bottom);
         }
 
-        /* Header */
         .header {
             padding: 60px 32px 40px;
             background: linear-gradient(180deg, rgba(0, 0, 0, 0.9) 0%, transparent 100%);
@@ -136,14 +163,12 @@
             transition: left 0.5s;
         }
 
-        .stat-card:hover::before {
+        .stat-card:active::before {
             left: 100%;
         }
 
-        .stat-card:hover {
-            transform: translateY(-4px);
-            border-color: rgba(255, 255, 255, 0.2);
-            box-shadow: 0 8px 32px rgba(255, 255, 255, 0.1);
+        .stat-card:active {
+            transform: scale(0.95);
         }
 
         .stat-value {
@@ -163,7 +188,6 @@
             font-weight: 500;
         }
 
-        /* Timeline */
         .timeline {
             padding: 0 32px;
             position: relative;
@@ -191,10 +215,6 @@
             animation: slideInLeft 0.6s ease both;
         }
 
-        .timeline-item:nth-child(1) { animation-delay: 0.1s; }
-        .timeline-item:nth-child(2) { animation-delay: 0.2s; }
-        .timeline-item:nth-child(3) { animation-delay: 0.3s; }
-
         .time-dot {
             width: 48px;
             height: 48px;
@@ -221,33 +241,15 @@
             border-radius: 24px;
             padding: 20px 24px;
             backdrop-filter: blur(20px);
-            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
             cursor: pointer;
             position: relative;
             overflow: hidden;
         }
 
-        .activity-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 2px;
-            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
-            transform: translateX(-100%);
-            transition: transform 0.6s;
-        }
-
-        .activity-card:hover::before {
-            transform: translateX(100%);
-        }
-
-        .activity-card:hover {
-            transform: translateX(8px);
-            border-color: rgba(255, 255, 255, 0.3);
+        .activity-card:active {
+            transform: scale(0.98);
             background: rgba(255, 255, 255, 0.05);
-            box-shadow: 0 8px 32px rgba(255, 255, 255, 0.1);
         }
 
         .activity-title {
@@ -263,7 +265,6 @@
             font-weight: 500;
         }
 
-        /* Quote Section */
         .quote-section {
             margin: 48px 32px;
             padding: 40px 32px;
@@ -274,6 +275,12 @@
             position: relative;
             overflow: hidden;
             animation: fadeInUp 1s ease 0.6s both;
+            transition: all 0.5s ease;
+        }
+
+        .quote-section.updating {
+            opacity: 0.5;
+            transform: scale(0.98);
         }
 
         .quote-section::before {
@@ -314,73 +321,56 @@
             font-weight: 500;
         }
 
-        /* Book Card */
+        .book-section {
+            margin: 0 32px 140px;
+            animation: fadeInUp 1s ease 0.8s both;
+        }
+
+        .section-title {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
         .book-card {
-            margin: 0 32px 120px;
-            padding: 24px;
+            padding: 28px;
             background: var(--bg-card);
             border: 1px solid var(--border-color);
             border-radius: 28px;
             backdrop-filter: blur(20px);
-            display: flex;
-            gap: 20px;
-            align-items: center;
             transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-            animation: fadeInUp 1s ease 0.8s both;
         }
 
-        .book-card:hover {
-            transform: translateY(-8px);
-            border-color: rgba(255, 255, 255, 0.3);
-            box-shadow: 0 16px 48px rgba(255, 255, 255, 0.15);
-        }
-
-        .book-cover {
-            width: 80px;
-            height: 110px;
-            background: linear-gradient(135deg, #8b7355 0%, #4a3424 100%);
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 36px;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.1);
-            flex-shrink: 0;
-        }
-
-        .book-info {
-            flex: 1;
-        }
-
-        .book-badge {
-            display: inline-block;
-            padding: 4px 12px;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 20px;
-            font-size: 10px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-bottom: 8px;
-            font-weight: 600;
+        .book-card:active {
+            transform: scale(0.98);
         }
 
         .book-title {
-            font-size: 18px;
+            font-size: 22px;
             font-weight: 700;
-            margin-bottom: 4px;
+            margin-bottom: 8px;
             color: var(--text-primary);
         }
 
         .book-author {
-            font-size: 14px;
+            font-size: 15px;
             color: var(--text-secondary);
             font-weight: 500;
+            margin-bottom: 12px;
         }
 
-        /* FAB */
+        .book-description {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
         .fab {
             position: fixed;
-            bottom: 32px;
+            bottom: calc(32px + var(--safe-area-inset-bottom));
             right: 32px;
             width: 68px;
             height: 68px;
@@ -390,33 +380,14 @@
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            box-shadow: 0 8px 32px rgba(255, 255, 255, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.1);
-            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 8px 32px rgba(255, 255, 255, 0.3);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
             z-index: 100;
             animation: fadeInScale 0.6s ease 1s both;
         }
 
-        .fab::before {
-            content: '';
-            position: absolute;
-            inset: -4px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.3), transparent);
-            opacity: 0;
-            transition: opacity 0.3s;
-        }
-
-        .fab:hover::before {
-            opacity: 1;
-        }
-
-        .fab:hover {
-            transform: scale(1.1) rotate(90deg);
-            box-shadow: 0 12px 48px rgba(255, 255, 255, 0.4);
-        }
-
         .fab:active {
-            transform: scale(0.95) rotate(90deg);
+            transform: scale(0.9) rotate(90deg);
         }
 
         .fab-icon {
@@ -426,7 +397,6 @@
             line-height: 1;
         }
 
-        /* Modal */
         .modal {
             position: fixed;
             inset: 0;
@@ -546,9 +516,9 @@
             border: 1px solid rgba(255, 255, 255, 0.1);
         }
 
-        .btn-cancel:hover {
+        .btn-cancel:active {
+            transform: scale(0.96);
             background: rgba(255, 255, 255, 0.1);
-            transform: translateY(-2px);
         }
 
         .btn-add {
@@ -557,17 +527,10 @@
             box-shadow: 0 4px 16px rgba(255, 255, 255, 0.2);
         }
 
-        .btn-add:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 24px rgba(255, 255, 255, 0.3);
-        }
-
-        .btn-add:active,
-        .btn-cancel:active {
+        .btn-add:active {
             transform: scale(0.96);
         }
 
-        /* Animations */
         @keyframes fadeInDown {
             from { opacity: 0; transform: translateY(-20px); }
             to { opacity: 1; transform: translateY(0); }
@@ -588,68 +551,94 @@
             to { opacity: 1; transform: scale(1); }
         }
 
-        /* Scrollbar */
         ::-webkit-scrollbar {
-            width: 8px;
+            width: 0;
         }
 
-        ::-webkit-scrollbar-track {
-            background: transparent;
+        /* Install prompt */
+        .install-prompt {
+            position: fixed;
+            bottom: calc(120px + var(--safe-area-inset-bottom));
+            left: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #ffffff 0%, #e0e0e0 100%);
+            color: #000;
+            padding: 20px 24px;
+            border-radius: 24px;
+            box-shadow: 0 12px 48px rgba(255, 255, 255, 0.3);
+            display: none;
+            align-items: center;
+            gap: 16px;
+            z-index: 150;
+            animation: slideUpBounce 0.6s ease;
         }
 
-        ::-webkit-scrollbar-thumb {
-            background: rgba(255, 255, 255, 0.2);
-            border-radius: 4px;
+        @keyframes slideUpBounce {
+            from { transform: translateY(100px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
         }
 
-        ::-webkit-scrollbar-thumb:hover {
-            background: rgba(255, 255, 255, 0.3);
+        .install-prompt.show {
+            display: flex;
         }
 
-        /* Responsive */
-        @media (max-width: 480px) {
-            .header {
-                padding: 40px 24px 32px;
-            }
-            
-            .logo {
-                font-size: 36px;
-                letter-spacing: 6px;
-            }
-            
-            .stats,
-            .timeline,
-            .quote-section,
-            .book-card {
-                padding-left: 24px;
-                padding-right: 24px;
-            }
-            
-            .fab {
-                bottom: 24px;
-                right: 24px;
-                width: 60px;
-                height: 60px;
-            }
+        .install-text {
+            flex: 1;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .install-btn {
+            background: #000;
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 12px;
+            border: none;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .install-btn:active {
+            transform: scale(0.95);
+        }
+
+        .close-install {
+            background: none;
+            border: none;
+            color: #000;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 0;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
     </style>
 </head>
 <body>
-    <!-- Animated Background -->
     <div class="bg-gradient"></div>
 
-    <!-- Main Container -->
+    <!-- Install Prompt -->
+    <div class="install-prompt" id="installPrompt">
+        <div class="install-text">📱 Instala ZENTER en tu pantalla de inicio</div>
+        <button class="install-btn" id="installBtn">Instalar</button>
+        <button class="close-install" onclick="closeInstallPrompt()">×</button>
+    </div>
+
     <div class="container">
-        <!-- Header -->
         <div class="header">
             <h1 class="logo">ZENTER</h1>
-            <p class="date">Domingo, 8 Febrero 2026</p>
+            <p class="date" id="currentDate">Domingo, 8 Febrero 2026</p>
         </div>
 
-        <!-- Stats -->
         <div class="stats">
             <div class="stat-card">
-                <div class="stat-value">3</div>
+                <div class="stat-value" id="taskCount">3</div>
                 <div class="stat-label">Tareas</div>
             </div>
             <div class="stat-card">
@@ -662,7 +651,6 @@
             </div>
         </div>
 
-        <!-- Timeline -->
         <div class="timeline" id="timeline">
             <div class="timeline-item">
                 <div class="time-dot">7:00</div>
@@ -687,30 +675,26 @@
             </div>
         </div>
 
-        <!-- Quote Section -->
-        <div class="quote-section">
+        <div class="quote-section" id="quoteSection">
             <div class="quote-label">Cita Estoica del Día</div>
-            <div class="quote-text">The obstacle is the way</div>
-            <div class="quote-author">— Marcus Aurelius</div>
+            <div class="quote-text" id="quoteText">The obstacle is the way</div>
+            <div class="quote-author" id="quoteAuthor">— Marcus Aurelius</div>
         </div>
 
-        <!-- Book Recommendation -->
-        <div class="book-card">
-            <div class="book-cover">📖</div>
-            <div class="book-info">
-                <div class="book-badge">Recomendado</div>
-                <div class="book-title">Meditations</div>
-                <div class="book-author">Marcus Aurelius</div>
+        <div class="book-section">
+            <div class="section-title">📚 Libro Recomendado Hoy</div>
+            <div class="book-card">
+                <div class="book-title" id="bookTitle">Meditations</div>
+                <div class="book-author" id="bookAuthor">Marcus Aurelius</div>
+                <div class="book-description" id="bookDescription">Una colección de pensamientos personales del emperador romano sobre filosofía estoica.</div>
             </div>
         </div>
     </div>
 
-    <!-- FAB Button -->
     <div class="fab" onclick="openModal()">
         <span class="fab-icon">+</span>
     </div>
 
-    <!-- Modal -->
     <div class="modal" id="modal" onclick="closeModalOnBackdrop(event)">
         <div class="modal-content">
             <div class="modal-header">
@@ -735,114 +719,6 @@
         </div>
     </div>
 
-    <script>
-        // Create floating particles
-        function createParticles() {
-            const particleCount = 30;
-            for (let i = 0; i < particleCount; i++) {
-                const particle = document.createElement('div');
-                particle.className = 'particle';
-                particle.style.left = Math.random() * 100 + '%';
-                particle.style.top = Math.random() * 100 + '%';
-                particle.style.animation = `float ${5 + Math.random() * 10}s linear infinite`;
-                particle.style.animationDelay = Math.random() * 5 + 's';
-                document.body.appendChild(particle);
-            }
-        }
-
-        // Add particle animation
-        const style = document.createElement('style');
-        style.textContent = `
-            @keyframes float {
-                0% { transform: translateY(0) translateX(0); opacity: 0; }
-                10% { opacity: 0.3; }
-                90% { opacity: 0.3; }
-                100% { transform: translateY(-100vh) translateX(${Math.random() * 100 - 50}px); opacity: 0; }
-            }
-        `;
-        document.head.appendChild(style);
-        createParticles();
-
-        // Modal functions
-        function openModal() {
-            document.getElementById('modal').classList.add('active');
-            document.body.style.overflow = 'hidden';
-        }
-
-        function closeModal() {
-            document.getElementById('modal').classList.remove('active');
-            document.body.style.overflow = '';
-            document.getElementById('timeInput').value = '09:00';
-            document.getElementById('activityInput').value = '';
-        }
-
-        function closeModalOnBackdrop(event) {
-            if (event.target === event.currentTarget) {
-                closeModal();
-            }
-        }
-
-        function addActivity() {
-            const time = document.getElementById('timeInput').value;
-            const activity = document.getElementById('activityInput').value.trim();
-
-            if (activity === '') {
-                alert('Por favor ingresa una actividad');
-                return;
-            }
-
-            const timeline = document.getElementById('timeline');
-            const newItem = document.createElement('div');
-            newItem.className = 'timeline-item';
-            
-            const [hours, minutes] = time.split(':');
-            const hour = parseInt(hours);
-            const ampm = hour >= 12 ? 'PM' : 'AM';
-            const displayHour = hour > 12 ? hour - 12 : (hour === 0 ? 12 : hour);
-            const shortTime = `${displayHour}:${minutes}`;
-            const fullTime = `${shortTime} ${ampm}`;
-            
-            newItem.innerHTML = `
-                <div class="time-dot">${hours}:${minutes}</div>
-                <div class="activity-card">
-                    <div class="activity-title">${activity}</div>
-                    <div class="activity-time">${fullTime}</div>
-                </div>
-            `;
-
-            timeline.appendChild(newItem);
-            
-            // Update stats
-            updateStats();
-            
-            closeModal();
-
-            // Smooth scroll to new item
-            setTimeout(() => {
-                newItem.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            }, 100);
-        }
-
-        function updateStats() {
-            const taskCount = document.querySelectorAll('.timeline-item').length;
-            document.querySelector('.stat-value').textContent = taskCount;
-        }
-
-        // Keyboard shortcuts
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') {
-                closeModal();
-            }
-            if (e.key === 'Enter' && document.getElementById('modal').classList.contains('active')) {
-                addActivity();
-            }
-        });
-
-        // Update date
-        const dateElement = document.querySelector('.date');
-        const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-        const today = new Date();
-        dateElement.textContent = today.toLocaleDateString('es-ES', options);
-    </script>
+    <script src="app.js"></script>
 </body>
 </html>
