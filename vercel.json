@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    { "source": "/", "destination": "/zenter-modern.html" }
+  ]
+}
+```
+
+#### **Opción 3: Estructura correcta**
+```
+tu-repo/
+├── index.html  ← Tu archivo principal
+└── README.md
